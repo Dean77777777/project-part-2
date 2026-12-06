@@ -29,20 +29,24 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
-var indexRouter = require('./backend/routes/index');
-var usersRouter = require('./backend/routes/users');
-var itemsRouter = require('./backend/routes/items');
+var indexRouter = require('./routes/index');
+var usersRouter = require('./routes/users');
+var itemsRouter = require('./routes/items');
 
 var app = express();
 
 // Trust Render's HTTPS proxy so session cookies work across domains
 app.set('trust proxy', 1);
 
-// Allow Angular frontend to connect with credentials (cookies/sessions)
-// Later, add your deployed AWS/Vercel/Render frontend URL to this array as well!
+// Allow both localhost and your live Vercel frontend to connect
 app.use(cors({
-  origin: ['http://localhost:4200'],
-  credentials: true
+  origin: [
+    'http://localhost:4200',
+    'https://vercel.app'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-user-id']
 }));
 
 // Serialize and deserialize user information for Passport
@@ -93,17 +97,5 @@ app.use(function (err, req, res, next) {
     message: err.message
   });
 });
-
-app.use(cors({
-  origin: [
-    'http://localhost:4200',
-    'https://project-part-2-lde8.vercel.app'
-  ],
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  credentials: true,
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-user-id']
-}));
-
-
 
 module.exports = app;
